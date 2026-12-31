@@ -1,0 +1,9 @@
+name: Bug report
+description: Something is broken
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+    validations:
+      required: true
