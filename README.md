@@ -122,7 +122,7 @@ MachineGuard-AI/
 You need Python 3.10 or newer and Git. No hardware is needed for simulation.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/MachineGuard-AI.git
+git clone https://github.com/TheArjun1/MachineGuard-AI.git
 cd MachineGuard-AI
 python -m venv .venv
 ```
@@ -299,7 +299,7 @@ All items below are **planned**:
 
 ## 🤝 Contributing
 
-Fork the repository, create a branch, make a focused change, run `pytest`, `ruff check .` and `ruff format --check .`, then open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Fork the repository, create a branch, make a focused change, run `pytest`, `ruff check .`, `mypy src scripts dashboard` and `ruff format --check .`, then open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📚 Documentation
 

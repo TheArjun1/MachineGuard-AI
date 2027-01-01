@@ -34,3 +34,20 @@ def test_out_of_range_rows_are_rejected():
     frame.loc[0, "current_a"] = 800.0
     frame.loc[1, "voltage_v"] = -1.0
     assert validate(frame)[1] == 2
+
+
+@pytest.mark.parametrize("bad", [float("nan"), "text", None])
+def test_damaged_baseline_values(bad):
+    model = anomaly.fit(simulate(n=2048, seed=1))
+    model["mean"][0] = bad
+    with pytest.raises(ValueError):
+        anomaly.score(model, simulate())
+
+
+def test_corrupt_history_raises_clear_error(tmp_path):
+    path = tmp_path / "bad.db"
+    path.write_text("not a database " * 20)
+    with pytest.raises(history.HistoryError):
+        history.recent(str(path))
+    with pytest.raises(history.HistoryError):
+        history.save(str(path), "Simulation", "normal", "ok")

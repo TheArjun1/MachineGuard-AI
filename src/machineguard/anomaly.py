@@ -37,7 +37,17 @@ def score(model: dict, frame: pd.DataFrame) -> float:
     valid = isinstance(model, dict) and {"mean", "std"} <= model.keys()
     if not valid or model.get("version") != 1 or model.get("window") != WINDOW:
         raise ValueError("Incompatible baseline file; train it again")
-    z = (windows(frame) - np.array(model["mean"])) / np.array(model["std"])
+    try:
+        mean = np.array(model["mean"], dtype=float)
+        std = np.array(model["std"], dtype=float)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Damaged baseline file; train it again") from error
+    shape = (8,)  # four features for each of two signals
+    finite = np.isfinite(mean).all() and np.isfinite(std).all()
+    usable = mean.shape == std.shape == shape and finite
+    if not usable or (std <= 0).any():
+        raise ValueError("Damaged baseline file; train it again")
+    z = (windows(frame) - mean) / std
     return float(np.abs(z).max())
 
 
