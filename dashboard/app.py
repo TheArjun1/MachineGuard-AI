@@ -46,6 +46,7 @@ st.caption("Rule-based threshold check. No trained ML model is installed.")
 if len(frame) < 2:
     st.stop()
 
+model: dict | None
 try:
     if source == "Simulation":
         model = anomaly.fit(simulate(n=2048, seed=1))
@@ -61,14 +62,17 @@ except ValueError as error:
     st.info(f"Anomaly check unavailable: {error}")
 
 if st.button("Save result to history"):
-    history.save(HISTORY, source, state, " ".join(notes))
-    st.success("Saved.")
+    try:
+        history.save(HISTORY, source, state, " ".join(notes))
+        st.success("Saved.")
+    except history.HistoryError as error:
+        st.error(f"Could not save history: {error}")
 
 last = frame.iloc[-1]
 for col, label, value in zip(
     st.columns(4),
     ["Voltage (V)", "Current (A)", "Power (W)", "Rejected rows"],
-    [f"{last.voltage_v:.2f}", f"{last.current_a:.3f}", f"{last.power_w:.2f}", rejected],
+    [f"{last.voltage_v:.2f}", f"{last.current_a:.3f}", f"{last.power_w:.2f}", str(rejected)],
 ):
     col.metric(label, value)
 
@@ -88,4 +92,7 @@ with freq:
 with stats:
     st.dataframe(pd.DataFrame({c: features(frame[c]) for c in ["current_a", "voltage_v"]}))
 with events:
-    st.dataframe(history.recent(HISTORY), hide_index=True)
+    try:
+        st.dataframe(history.recent(HISTORY), hide_index=True)
+    except history.HistoryError as error:
+        st.error(f"History unavailable: {error}")
